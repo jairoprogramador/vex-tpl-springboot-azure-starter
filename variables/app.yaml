@@ -1,0 +1,9 @@
+- name: app_cpu
+  description: vCPU de la app
+  value: 1
+- name: app_memory
+  description: memoria de la app
+  value: 2Gi
+- name: app_min_replicas
+  description: replicas minimas (0 = escala a cero)
+  value: 0

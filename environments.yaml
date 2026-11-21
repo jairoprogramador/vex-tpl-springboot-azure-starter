@@ -1,0 +1,9 @@
+- name: sandbox
+  description: ambiente efimero para desarrollo y pruebas
+  value: sand
+- name: staging
+  description: ambiente estable de preproduccion
+  value: stag
+- name: production
+  description: ambiente con usuarios reales
+  value: prod

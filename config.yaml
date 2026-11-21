@@ -1,0 +1,13 @@
+schema_version: 1
+steps:
+  test:
+    rules: [instructions, code, variables]
+  # Provisionar la infraestructura no depende del código de la aplicación.
+  supply:
+    rules: [instructions, variables]
+  # Los pasos de nube conservan `variables`: es la regla por la que cambiar de
+  # conexión (otra suscripción u otro grupo de recursos) los vuelve a ejecutar.
+  package:
+    rules: [code, variables]
+  deploy:
+    rules: [code, variables]

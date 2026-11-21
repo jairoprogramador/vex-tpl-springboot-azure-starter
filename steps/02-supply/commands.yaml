@@ -1,0 +1,42 @@
+- name: login azure
+  description: espera el token de la CLI e inicia sesion en az
+  cmd: vex-azure-login
+
+# El estado vive en el grupo de identidades, donde la identidad de despliegue
+# solo tiene acceso a los blobs: el backend entra por Entra ID y no necesita el
+# grupo de recursos de la cuenta.
+- name: terraform init
+  description: configura el backend remoto y usa los providers incluidos en la imagen
+  workdir: terraform
+  cmd: >-
+    terraform init -input=false
+    -backend-config="storage_account_name=$VEX_AZURE_STATE_ACCOUNT"
+    -backend-config="container_name=$VEX_AZURE_STATE_CONTAINER"
+    -backend-config="key=${var.project_id}/${var.environment}/main.tfstate"
+    -backend-config="use_azuread_auth=true"
+
+- name: terraform plan
+  description: calcula los cambios
+  workdir: terraform
+  cmd: >-
+    terraform plan -input=false -out=plan.out
+    -var "resource_group=$VEX_AZURE_RESOURCE_GROUP" -var "location=$VEX_AZURE_LOCATION"
+    -var "pull_identity_id=$VEX_AZURE_PULL_IDENTITY_ID"
+    -var "project_name=${var.project_name}" -var "environment=${var.environment}"
+    -var "cpu=${var.app_cpu}" -var "memory=${var.app_memory}" -var "min_replicas=${var.app_min_replicas}"
+
+- name: terraform apply
+  description: crea el registro, el entorno de Container Apps y la app
+  workdir: terraform
+  cmd: terraform apply -input=false -auto-approve plan.out
+  outputs:
+    - name: app_url
+      description: URL publica de la aplicacion
+      probe: 'app_url\s*=\s*"([^"]+)"'
+      show: true
+    - name: app_name
+      description: nombre de la Container App
+      probe: 'app_name\s*=\s*"([^"]+)"'
+    - name: acr_name
+      description: nombre del registro de contenedores
+      probe: 'acr_name\s*=\s*"([^"]+)"'
